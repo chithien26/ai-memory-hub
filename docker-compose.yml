@@ -1,0 +1,41 @@
+services:
+  memory-db:
+    image: pgvector/pgvector:pg16
+    container_name: ai-memory-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: change_me_strong_password
+      POSTGRES_DB: ai_brain
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "127.0.0.1:5435:5432"
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-memory-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+
+  mcp-server:
+    build: ./mcp-server
+    container_name: ai-memory-mcp
+    restart: unless-stopped
+    depends_on:
+      - memory-db
+      - ollama
+    environment:
+      DB_URL: postgresql://admin:change_me_strong_password@memory-db:5432/ai_brain
+      OLLAMA_URL: http://ollama:11434
+      EMBED_MODEL: bge-m3
+    ports:
+      - "127.0.0.1:8765:8765"
+
+volumes:
+  pgdata:
+  ollama_data:
