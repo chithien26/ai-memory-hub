@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: change_me_strong_password
+      POSTGRES_PASSWORD: admin
       POSTGRES_DB: ai_brain
     volumes:
       - pgdata:/var/lib/postgresql/data
